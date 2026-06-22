@@ -1,0 +1,854 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>말하고 쓱쓱</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Jua&family=Single+Day&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg1: #fff8e8;
+      --bg2: #e9f6ff;
+      --panel: rgba(255,255,255,.9);
+      --ink: #25201b;
+      --muted: #766b62;
+      --primary: #ff7a45;
+      --primary-dark: #dd5b2a;
+      --blue: #3f88c5;
+      --green: #4aa96c;
+      --line: #efd8bc;
+      --shadow: 0 18px 45px rgba(78, 54, 28, .16);
+      --radius: 28px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", Segoe UI, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 12% 10%, rgba(255,209,102,.38), transparent 26%),
+        radial-gradient(circle at 86% 18%, rgba(63,136,197,.20), transparent 28%),
+        radial-gradient(circle at 50% 95%, rgba(74,169,108,.18), transparent 28%),
+        linear-gradient(145deg, var(--bg1), var(--bg2));
+      overflow-x: hidden;
+    }
+
+    button, input, select { font: inherit; }
+
+    .app {
+      width: min(1180px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: clamp(14px, 3vw, 34px);
+      display: grid;
+      gap: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mascot {
+      width: 66px;
+      height: 66px;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      background: #fff;
+      font-size: 38px;
+      box-shadow: var(--shadow);
+      transform: rotate(-5deg);
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Single Day", "Jua", "Arial Rounded MT Bold", "NanumSquareRound", "BM JUA_TTF", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+      font-size: clamp(34px, 6vw, 68px);
+      line-height: 1.05;
+      letter-spacing: -0.015em;
+      color: #b64b2a;
+      text-shadow: 0 4px 0 #fff, 0 8px 18px rgba(182,75,42,.12);
+      font-weight: 400;
+      border-radius: 999px;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-weight: 800;
+      line-height: 1.4;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.95);
+      border: 2px solid rgba(255,122,69,.20);
+      box-shadow: 0 8px 22px rgba(111, 75, 35, .10);
+      font-weight: 1000;
+      white-space: nowrap;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 2px solid rgba(255,255,255,.85);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 3vw, 28px);
+      backdrop-filter: blur(8px);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+      font-size: clamp(22px, 3vw, 32px);
+      letter-spacing: -0.04em;
+    }
+
+    .badge {
+      width: 42px;
+      height: 42px;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 15px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 1000;
+      flex: 0 0 auto;
+    }
+
+    .notice {
+      border-radius: 20px;
+      background: #fff5dc;
+      border: 2px dashed #eaa55e;
+      padding: 14px;
+      color: #70523a;
+      font-weight: 850;
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .main-btn,
+    .ghost-btn,
+    .quick-btn {
+      border: 0;
+      cursor: pointer;
+      user-select: none;
+      transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+      font-weight: 1000;
+    }
+
+    .main-btn {
+      min-height: 52px;
+      padding: 14px 18px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #ff9a62, var(--primary));
+      color: #fff;
+      box-shadow: 0 12px 28px rgba(216,88,42,.24);
+    }
+
+    .mic-btn {
+      width: 78px;
+      min-width: 78px;
+      min-height: 78px;
+      padding: 0;
+      display: inline-grid;
+      place-items: center;
+      border-radius: 26px;
+      font-size: 38px;
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .main-btn.listening {
+      background: linear-gradient(180deg, #52bc7a, var(--green));
+      animation: pulse .8s infinite alternate;
+    }
+
+    @keyframes pulse { from { transform: scale(1); } to { transform: scale(1.04); } }
+
+    .ghost-btn {
+      min-height: 48px;
+      padding: 12px 15px;
+      border-radius: 16px;
+      background: #fff;
+      border: 2px solid #e7d3ba;
+      color: #655343;
+    }
+
+    .main-btn:hover,
+    .ghost-btn:hover,
+    .quick-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.02);
+    }
+
+    .main-btn:disabled,
+    .ghost-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .field label {
+      color: var(--muted);
+      font-weight: 900;
+    }
+
+    .word-input {
+      width: 100%;
+      min-height: 54px;
+      border-radius: 16px;
+      border: 2px solid #ead7bf;
+      background: #fffdf8;
+      padding: 0 14px;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .word-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(255,122,69,.14);
+    }
+
+    .quick-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .quick-btn {
+      min-height: 50px;
+      padding: 10px;
+      border-radius: 16px;
+      background: #f6fbff;
+      border: 2px solid #cfe3f7;
+      color: #315e83;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 750;
+      line-height: 1.5;
+      margin: 10px 0 0;
+    }
+
+    .recognized {
+      min-height: 42px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #f8f4ee;
+      color: #5f5144;
+      font-weight: 900;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .stage-panel {
+      display: grid;
+      gap: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid #ead7bf;
+      color: #655343;
+      font-weight: 900;
+    }
+
+    .tool-chip input[type="range"] { width: 110px; }
+
+    .color-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #ead7bf;
+      cursor: pointer;
+      background: #25201b;
+    }
+
+    .color-dot[data-color="#e84343"] { background: #e84343; }
+    .color-dot[data-color="#255de8"] { background: #255de8; }
+    .color-dot[data-color="#25201b"] { background: #25201b; }
+    .color-dot[data-color="#2f9e44"] { background: #2f9e44; }
+    .color-dot.selected { box-shadow: 0 0 0 4px rgba(255,122,69,.34); }
+
+    .writing-stage {
+      position: relative;
+      width: 100%;
+      height: clamp(360px, 56vh, 620px);
+      border-radius: 28px;
+      overflow: hidden;
+      background:
+        linear-gradient(#fffdf8 31px, rgba(231,211,186,.45) 32px),
+        #fffdf8;
+      background-size: 100% 64px;
+      border: 3px solid #f0d8b7;
+      box-shadow: inset 0 0 0 8px rgba(255,255,255,.45), 0 14px 28px rgba(78, 54, 28, .08);
+      touch-action: none;
+    }
+
+    .trace-word {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      color: rgba(40, 40, 40, .18);
+      font-weight: 1000;
+      letter-spacing: -0.06em;
+      text-align: center;
+      user-select: none;
+      pointer-events: none;
+      line-height: 1.05;
+      word-break: keep-all;
+      text-shadow:
+        1px 1px 0 rgba(255,255,255,.9),
+        -1px -1px 0 rgba(255,255,255,.9);
+    }
+
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .done-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px;
+      border-radius: 18px;
+      background: #f6fbff;
+      border: 2px dashed #b9d6ef;
+      color: #496b86;
+      font-weight: 900;
+    }
+
+    .done-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 999px;
+      background: #fff;
+      border: 2px solid #d7e7f5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(18px);
+      padding: 13px 16px;
+      border-radius: 999px;
+      color: #fff;
+      background: rgba(37, 32, 27, .88);
+      font-weight: 900;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 10;
+      text-align: center;
+      max-width: calc(100% - 28px);
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .quick-list { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .app { padding: 12px; }
+      .brand { align-items: flex-start; }
+      .mascot { width: 52px; height: 52px; font-size: 30px; border-radius: 18px; }
+      .status-pill { width: 100%; }
+      .quick-list { grid-template-columns: repeat(2, 1fr); }
+      .writing-stage { height: 420px; border-radius: 22px; }
+      .stage-toolbar { align-items: stretch; }
+      .tool-group { width: 100%; }
+      .main-btn, .ghost-btn { flex: 1 1 auto; }
+      .main-btn.mic-btn {
+        flex: 0 0 72px;
+        width: 72px;
+        min-width: 72px;
+        min-height: 72px;
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mascot" aria-hidden="true">🎤</div>
+        <div>
+          <h1>말하고 쓱쓱</h1>
+          <p class="subtitle">마이크로 단어를 말하면 회색 글씨가 나오고, 위에 손글씨로 따라 쓸 수 있어요.</p>
+        </div>
+      </div>
+      <div id="topStatus" class="status-pill">✏️ 준비 완료</div>
+    </header>
+
+    <section class="layout">
+      <aside class="panel">
+        <h2 class="section-title"><span class="badge">1</span> 단어 말하기</h2>
+        <div class="notice">
+          <b>사용법</b><br>
+          1. 마이크 버튼을 누르기<br>
+          2. 단어 하나 말하기<br>
+          3. 화면의 회색 글씨 위에 따라 쓰기
+        </div>
+
+        <button id="listenBtn" class="main-btn mic-btn" type="button" aria-label="마이크로 단어 말하기" title="마이크로 단어 말하기">🎤</button>
+        <button id="stopBtn" class="ghost-btn" type="button" disabled>멈추기</button>
+
+        <div id="speechSupport" class="small-note"></div>
+        <div id="recognized" class="recognized">인식 결과: 아직 없음</div>
+
+        <div class="field">
+          <label for="manualWord">직접 입력도 가능</label>
+          <input id="manualWord" class="word-input" type="text" value="수박" maxlength="16" placeholder="예: 바다" />
+          <button id="applyWordBtn" class="ghost-btn" type="button">입력한 단어로 바꾸기</button>
+        </div>
+
+        <div class="field">
+          <label>완료한 단어</label>
+          <div id="doneList" class="done-list">아직 완료한 단어가 없어요.</div>
+        </div>
+      </aside>
+
+      <section class="panel stage-panel">
+        <div class="stage-toolbar">
+          <h2 class="section-title" style="margin:0"><span class="badge">2</span> 따라쓰기</h2>
+          <div class="tool-group">
+            <span class="tool-chip">굵기 <input id="sizeRange" type="range" min="4" max="28" value="12" /></span>
+            <button class="color-dot selected" data-color="#25201b" type="button" aria-label="검정색"></button>
+            <button class="color-dot" data-color="#e84343" type="button" aria-label="빨간색"></button>
+            <button class="color-dot" data-color="#255de8" type="button" aria-label="파란색"></button>
+            <button class="color-dot" data-color="#2f9e44" type="button" aria-label="초록색"></button>
+          </div>
+        </div>
+
+        <div id="writingStage" class="writing-stage">
+          <div id="traceWord" class="trace-word">수박</div>
+          <canvas id="drawCanvas" aria-label="손글씨 쓰기 영역"></canvas>
+        </div>
+
+        <div class="btn-row">
+          <button id="clearBtn" class="ghost-btn" type="button">🧽 글씨 지우기</button>
+          <button id="undoBtn" class="ghost-btn" type="button">↩️ 되돌리기</button>
+          <button id="doneBtn" class="main-btn" type="button">✅ 완료하고 기록</button>
+          <button id="saveBtn" class="ghost-btn" type="button">🖼 그림 저장</button>
+        </div>
+        <p class="small-note">태블릿은 손가락/펜으로 쓰고, PC는 마우스로 쓸 수 있어요. 마이크 인식은 크롬/엣지에서 가장 안정적이에요.</p>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+
+    const state = {
+      word: '수박',
+      recognition: null,
+      listening: false,
+      drawing: false,
+      lastX: 0,
+      lastY: 0,
+      color: '#25201b',
+      lineWidth: 12,
+      history: [],
+      doneWords: []
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+    const stage = $('#writingStage');
+    const canvas = $('#drawCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function toast(message) {
+      const el = $('#toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => el.classList.remove('show'), 1600);
+    }
+
+    function cleanWord(text) {
+      return (text || '')
+        .replace(/[.,!?~。？！]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 16);
+    }
+
+    function setWord(word, shouldClear = true) {
+      const cleaned = cleanWord(word);
+      if (!cleaned) return;
+      state.word = cleaned;
+      $('#manualWord').value = cleaned;
+      $('#traceWord').textContent = cleaned;
+      adjustTraceSize(cleaned);
+      $('#topStatus').textContent = '📝 현재 단어: ' + cleaned;
+      if (shouldClear) clearCanvas(false);
+    }
+
+    function adjustTraceSize(word) {
+      const len = Array.from(word).length;
+      let size;
+      if (len <= 2) size = 172;
+      else if (len <= 4) size = 146;
+      else if (len <= 6) size = 118;
+      else if (len <= 9) size = 92;
+      else size = 72;
+      $('#traceWord').style.fontSize = 'clamp(54px, ' + Math.round(size / 8) + 'vw, ' + size + 'px)';
+    }
+
+
+    function renderDoneWords() {
+      const list = $('#doneList');
+      list.innerHTML = '';
+      if (state.doneWords.length === 0) {
+        list.textContent = '아직 완료한 단어가 없어요.';
+        return;
+      }
+      state.doneWords.forEach((word, index) => {
+        const chip = document.createElement('span');
+        chip.className = 'done-chip';
+        chip.textContent = (index + 1) + '. ' + word;
+        list.appendChild(chip);
+      });
+    }
+
+    function resizeCanvas() {
+      const rect = stage.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const oldImage = canvas.width && canvas.height ? canvas.toDataURL() : null;
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      if (oldImage) {
+        const img = new Image();
+        img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = oldImage;
+      }
+    }
+
+    function getPos(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function saveHistory() {
+      if (state.history.length > 25) state.history.shift();
+      state.history.push(canvas.toDataURL());
+    }
+
+    function startDraw(event) {
+      event.preventDefault();
+      saveHistory();
+      state.drawing = true;
+      const pos = getPos(event);
+      state.lastX = pos.x;
+      state.lastY = pos.y;
+      ctx.beginPath();
+      ctx.moveTo(state.lastX, state.lastY);
+      canvas.setPointerCapture?.(event.pointerId);
+    }
+
+    function draw(event) {
+      if (!state.drawing) return;
+      event.preventDefault();
+      const pos = getPos(event);
+      ctx.strokeStyle = state.color;
+      ctx.lineWidth = state.lineWidth;
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      state.lastX = pos.x;
+      state.lastY = pos.y;
+    }
+
+    function endDraw(event) {
+      if (!state.drawing) return;
+      event.preventDefault();
+      state.drawing = false;
+      ctx.closePath();
+    }
+
+    function clearCanvas(save = true) {
+      if (save) saveHistory();
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+    }
+
+    function undoCanvas() {
+      const src = state.history.pop();
+      if (!src) {
+        toast('되돌릴 내용이 없어요.');
+        return;
+      }
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, rect.width, rect.height);
+      img.src = src;
+    }
+
+    function markDone() {
+      if (!state.doneWords.includes(state.word)) state.doneWords.push(state.word);
+      renderDoneWords();
+      toast('완료 기록: ' + state.word);
+    }
+
+    function saveImage() {
+      const rect = canvas.getBoundingClientRect();
+      const exportCanvas = document.createElement('canvas');
+      const scale = 2;
+      exportCanvas.width = Math.floor(rect.width * scale);
+      exportCanvas.height = Math.floor(rect.height * scale);
+      const ectx = exportCanvas.getContext('2d');
+      ectx.scale(scale, scale);
+
+      ectx.fillStyle = '#fffdf8';
+      ectx.fillRect(0, 0, rect.width, rect.height);
+      ectx.strokeStyle = 'rgba(231,211,186,.65)';
+      ectx.lineWidth = 1;
+      for (let y = 32; y < rect.height; y += 64) {
+        ectx.beginPath();
+        ectx.moveTo(0, y);
+        ectx.lineTo(rect.width, y);
+        ectx.stroke();
+      }
+
+      const len = Array.from(state.word).length;
+      const size = len <= 2 ? 172 : len <= 4 ? 146 : len <= 6 ? 118 : len <= 9 ? 92 : 72;
+      ectx.fillStyle = 'rgba(40, 40, 40, .18)';
+      ectx.font = '900 ' + size + 'px system-ui, -apple-system, "Noto Sans KR", sans-serif';
+      ectx.textAlign = 'center';
+      ectx.textBaseline = 'middle';
+      ectx.fillText(state.word, rect.width / 2, rect.height / 2);
+      ectx.drawImage(canvas, 0, 0, rect.width, rect.height);
+
+      const a = document.createElement('a');
+      a.download = '따라쓰기_' + state.word + '.png';
+      a.href = exportCanvas.toDataURL('image/png');
+      a.click();
+    }
+
+    function setupSpeechRecognition() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      const isFilePage = location.protocol === 'file:';
+      const isLocalhost = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+      const isHttps = location.protocol === 'https:';
+
+      if (!SpeechRecognition) {
+        $('#speechSupport').textContent = '이 브라우저는 음성 인식을 지원하지 않을 수 있어요. 직접 입력을 사용하세요.';
+        $('#listenBtn').disabled = true;
+        return;
+      }
+
+      if (!window.isSecureContext && !isFilePage && !isLocalhost && !isHttps) {
+        $('#speechSupport').textContent = '마이크는 보안 주소(https://)에서만 안정적으로 작동해요. 직접 입력을 사용하세요.';
+        $('#listenBtn').disabled = true;
+        return;
+      }
+
+      $('#speechSupport').textContent = isFilePage
+        ? '핸드폰에서 파일로 직접 열면 마이크가 막힐 수 있어요. 안 되면 직접 입력을 사용하세요.'
+        : '마이크 권한을 허용하면 단어가 자동으로 화면에 표시돼요.';
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'ko-KR';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        state.listening = true;
+        $('#listenBtn').classList.add('listening');
+        $('#listenBtn').textContent = '🎙️';
+        $('#stopBtn').disabled = false;
+        $('#topStatus').textContent = '🎙 음성 듣는 중';
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        let finalText = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalText += transcript;
+          else interim += transcript;
+        }
+        const shown = cleanWord(finalText || interim);
+        if (shown) {
+          $('#recognized').textContent = '인식 결과: ' + shown;
+          if (finalText) setWord(shown);
+        }
+      };
+
+      recognition.onerror = (event) => {
+        let msg = '음성 인식 오류가 났어요.';
+        if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+          msg = '마이크 권한이 거부됐어요. 핸드폰에서 파일로 열면 막힐 수 있어요. https 주소로 열거나 직접 입력을 사용하세요.';
+          $('#speechSupport').textContent = '주소창이 file:// 또는 http://이면 마이크가 안 될 수 있어요. 직접 입력칸을 누르고 키보드의 마이크 버튼으로 말해도 됩니다.';
+        }
+        if (event.error === 'no-speech') msg = '소리가 잘 들리지 않았어요. 다시 눌러 말해보세요.';
+        if (event.error === 'network') msg = '음성 인식 서버 연결이 불안정해요. 인터넷 연결을 확인하거나 직접 입력을 사용하세요.';
+        $('#recognized').textContent = msg;
+        toast(msg.length > 48 ? '마이크가 막혔어요. 직접 입력을 써보세요.' : msg);
+      };
+
+      recognition.onend = () => {
+        state.listening = false;
+        $('#listenBtn').classList.remove('listening');
+        $('#listenBtn').textContent = '🎤';
+        $('#stopBtn').disabled = true;
+        $('#topStatus').textContent = '📝 현재 단어: ' + state.word;
+      };
+
+      state.recognition = recognition;
+    }
+
+    $('#listenBtn').addEventListener('click', () => {
+      if (!state.recognition) return;
+      try { state.recognition.start(); }
+      catch (e) { toast('이미 듣고 있어요.'); }
+    });
+
+    $('#stopBtn').addEventListener('click', () => {
+      if (state.recognition && state.listening) state.recognition.stop();
+    });
+
+    $('#applyWordBtn').addEventListener('click', () => setWord($('#manualWord').value));
+
+    let manualInputTimer = null;
+    $('#manualWord').addEventListener('input', () => {
+      clearTimeout(manualInputTimer);
+      manualInputTimer = setTimeout(() => {
+        const value = cleanWord($('#manualWord').value);
+        if (value) setWord(value);
+      }, 650);
+    });
+    $('#manualWord').addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') setWord($('#manualWord').value);
+    });
+
+    $('#clearBtn').addEventListener('click', () => clearCanvas(true));
+    $('#undoBtn').addEventListener('click', undoCanvas);
+    $('#doneBtn').addEventListener('click', markDone);
+    $('#saveBtn').addEventListener('click', saveImage);
+
+    $('#sizeRange').addEventListener('input', (event) => {
+      state.lineWidth = Number(event.target.value);
+    });
+
+    $$('.color-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.color = btn.dataset.color;
+        $$('.color-dot').forEach(dot => dot.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+
+    canvas.addEventListener('pointerdown', startDraw);
+    canvas.addEventListener('pointermove', draw);
+    canvas.addEventListener('pointerup', endDraw);
+    canvas.addEventListener('pointercancel', endDraw);
+    canvas.addEventListener('pointerleave', endDraw);
+
+    window.addEventListener('resize', () => {
+      clearTimeout(window.__resizeTimer);
+      window.__resizeTimer = setTimeout(resizeCanvas, 160);
+    });
+
+    renderDoneWords();
+    resizeCanvas();
+    setupSpeechRecognition();
+    setWord('수박', false);
+  </script>
+</body>
+</html>
